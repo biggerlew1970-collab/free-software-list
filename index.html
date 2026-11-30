@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Free Software List</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      a { min-height: 2rem; display: inline-flex; align-items: center; }
+
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f5f2;
+        --surface: #ffffff;
+        --surface-2: #eef1ec;
+        --ink: #17201a;
+        --ink-soft: #44514a;
+        --line: #d8ddd4;
+        --accent: #0e6b45;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefe4;
+        --warn-bg: #fdf3e0;
+        --warn-ink: #6b4a08;
+        --warn-line: #ecd9a8;
+        --chip-bg: #ffffff;
+        --chip-on: #0e6b45;
+        --shadow: 0 1px 2px rgba(20, 35, 25, .06), 0 8px 24px rgba(20, 35, 25, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10140f;
+          --surface: #1a201a;
+          --surface-2: #232a23;
+          --ink: #eef3ec;
+          --ink-soft: #b3bfb1;
+          --line: #333d33;
+          --accent: #3ecf8e;
+          --accent-ink: #0b1510;
+          --accent-soft: #1d3329;
+          --warn-bg: #2e2716;
+          --warn-ink: #f0d48a;
+          --warn-line: #57491f;
+          --chip-bg: #1a201a;
+          --chip-on: #123526;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 17px;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 20px 56px; }
+
+      h1, h2, h3 { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+      h1 { font-size: clamp(2rem, 6vw, 3.1rem); font-weight: 700; }
+      h2 { font-size: clamp(1.45rem, 4vw, 2rem); }
+      h3 { font-size: 1.22rem; }
+      p { margin: 0; }
+
+      .saved-line {
+        display: inline-block;
+        font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--accent); margin-bottom: 12px;
+      }
+      .lede { margin-top: 14px; font-size: 1.12rem; color: var(--ink-soft); max-width: 44rem; }
+      .lede strong { color: var(--ink); }
+
+      .takeaway {
+        margin-top: 22px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-line);
+        color: var(--warn-ink);
+        border-radius: 10px;
+        padding: 14px 16px;
+        font-size: 1rem;
+      }
+      .takeaway strong { display: block; font-size: 1.02rem; margin-bottom: 2px; }
+
+      section { margin-top: 44px; }
+      .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 6px; }
+      .section-sub { color: var(--ink-soft); max-width: 46rem; }
+
+      /* Search + filters */
+      .tools-bar { margin-top: 20px; display: grid; gap: 12px; }
+      .search {
+        width: 100%;
+        font: inherit; font-size: 1rem;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+      }
+      .search:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        font: inherit; font-size: .92rem; font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--chip-bg);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .chip[aria-pressed="true"] { background: var(--chip-on); color: var(--accent-ink); border-color: var(--chip-on); }
+      .no-match { display: none; margin-top: 16px; color: var(--ink-soft); font-style: italic; }
+      .no-match.show { display: block; }
+
+      /* Tool cards */
+      .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 18px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+        display: flex; flex-direction: column; gap: 10px;
+      }
+      .card[hidden] { display: none; }
+      .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .num {
+        flex: none;
+        width: 34px; height: 34px;
+        display: grid; place-items: center;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 800; font-size: 1rem;
+      }
+      .replaces {
+        font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+        color: var(--ink-soft); text-align: right;
+      }
+      .replaces span { display: block; color: var(--accent); font-size: .95rem; letter-spacing: 0; text-transform: none; }
+      .card p { color: var(--ink-soft); }
+      .fine {
+        margin-top: auto;
+        background: var(--surface-2);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: .93rem;
+        color: var(--ink);
+      }
+      .fine strong { color: var(--accent); }
+      .card a { color: var(--accent); font-weight: 700; text-decoration: none; gap: 6px; }
+      .card a:hover { text-decoration: underline; }
+
+      /* Hosting steps */
+      .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 18px; counter-reset: step; }
+      .step {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); padding: 20px;
+      }
+      .step .n {
+        display: inline-grid; place-items: center;
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        font-weight: 800; font-size: .95rem; margin-bottom: 10px;
+      }
+      .step h3 { margin-bottom: 6px; }
+      .step p { color: var(--ink-soft); }
+
+      .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+      .vs-card { border-radius: 12px; padding: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+      .vs-card.pick { border: 2px solid var(--accent); }
+      .vs-card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .pick-tag {
+        font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+        font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+        background: var(--accent); color: var(--accent-ink);
+        padding: 3px 9px; border-radius: 999px;
+      }
+      .vs-card ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink-soft); }
+      .vs-card li { margin: 5px 0; }
+      .vs-card li strong { color: var(--ink); }
+
+      .note {
+        margin-top: 16px;
+        background: var(--accent-soft);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+      .note strong { color: var(--accent); }
+
+      .look { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+      .look-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; }
+      .look-card h3 { margin-bottom: 6px; }
+      .look-card p { color: var(--ink-soft); }
+      .look-card p + p { margin-top: 8px; }
+
+      footer {
+        margin-top: 48px; padding-top: 20px;
+        border-top: 1px solid var(--line);
+        color: var(--ink-soft); font-size: .93rem;
+        display: grid; gap: 6px;
+      }
+      footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+
+      @media (max-width: 680px) {
+        .grid, .steps, .versus, .look { grid-template-columns: 1fr; }
+        .wrap { padding: 22px 16px 48px; }
+        body { font-size: 16.5px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <span class="saved-line">Saved list · November 26, 2026</span>
+      <h1>Free Software List</h1>
+      <p class="lede">
+        <strong>9 free tools that replace paid ones</strong> — plus how to put your own site
+        on the web for free with GitHub. All 9 were checked and are real.
+      </p>
+
+      <div class="takeaway">
+        <strong>The one thing to remember</strong>
+        Free means the <em>software</em> is free — not everything. Some of these still charge
+        per use, charge for the data, or charge for team features. Each card below says where
+        the cost hides.
+      </div>
+
+      <!-- ============ THE 9 TOOLS ============ -->
+      <section aria-labelledby="tools-h">
+        <div class="section-head">
+          <h2 id="tools-h">The 9 free tools</h2>
+        </div>
+        <p class="section-sub">From a Reel by Ez Peter, posted November 21, 2026. Search the list, or tap a group to narrow it down.</p>
+
+        <div class="tools-bar">
+          <input class="search" id="search" type="search" placeholder="Search — try “voice”, “video”, or “Notion”…" aria-label="Search the free software list" />
+          <div class="chips" role="group" aria-label="Filter by group">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">All 9</button>
+            <button class="chip" type="button" data-filter="video" aria-pressed="false">Video &amp; voice</button>
+            <button class="chip" type="button" data-filter="work" aria-pressed="false">Work &amp; docs</button>
+            <button class="chip" type="button" data-filter="business" aria-pressed="false">Business &amp; marketing</button>
+          </div>
+        </div>
+        <p class="no-match" id="noMatch">Nothing on the list matches that. Try a different word.</p>
+
+        <div class="grid" id="grid">
+          <article class="card" data-cat="video" data-text="openhiggsfield higgsfield video studio ai">
+            <div class="card-top">
+              <span class="num">1</span>
+              <p class="replaces">Replaces <span>Higgsfield</span></p>
+            </div>
+            <h3>OpenHiggsfield</h3>
+            <p>A free AI video studio that stands in for Higgsfield.</p>
+            <p class="fine"><strong>Fine print:</strong> the studio is free — the video itself still costs per use.</p>
+            <a href="https://github.com/Anil-matcha/Open-Generative-AI" target="_blank" rel="noopener">View on GitHub →</a>
+          </article>
+
+          <article class="card" data-cat="video" data-text="voicestudio elevenlabs voice clone audio speech">
+            <div class="card-top">
+              <span class="num">2</span>
+              <p class="replaces">Replaces <span>ElevenLabs</span></p>
+            </div>
+            <h3>VoiceStudio</h3>
+            <p>Clones a voice from just 3 seconds of audio. Runs all local, on your own computer.</p>
+            <p class="fine"><strong>Fine print:</strong> still in beta, and it needs a strong computer.</p>
+            <a href="https://github.com/debpalash/VoiceStudio" target="_blank" rel="noopener">View on GitHub →</a>
+          </article>
+
+          <article class="card" data-cat="business" data-text="openseo semrush seo search marketing rankings">
+            <div class="card-top">
+              <span class="num">3</span>
+              <p class="replaces">Replaces <span>SEMrush</span></p>
+            </div>
+            <h3>OpenSEO</h3>
+            <p>Free SEO checking — the kind of work SEMrush charges for.</p>
+            <p class="fine"><strong>Fine print:</strong> the software is free, but the data costs a few cents per check.</p>
+            <a href="https://github.com/every-app/open-seo" target="_blank" rel="noopener">View on GitHub →</a>
+          </article>
+
+          <article class="card" data-cat="work" data-text="appflowy notion docs notes boards workspace">
+            <div class="card-top">
+              <span class="num">4</span>
+              <p class="replaces">Replaces <span>Notion</span></p>
+            </div>
+            <h3>AppFlowy</h3>
+            <p>Docs and boards, like Notion — and it works with local AI models.</p>
+            <p class="fine"><strong>Fine print:</strong> the sync part is no longer free for teams.</p>
+            <a href="https://github.com/AppFlowy-IO/AppFlowy" target="_blank" rel="noopener">View on GitHub →</a>
+          </article>
+
+          <article class="card" data-cat="video" data-text="open whisper whisperflow dictation speech to text offline openwhispr">
+            <div class="card-top">
+              <span class="num">5</span>
+              <p class="replaces">Replaces <span>WhisperFlow</span></p>
+            </div>
+            <h3>Open Whisper</h3>
+            <p>Talk instead of typing — it dictates into any app, fully offline.</p>
+            <p class="fine"><strong>Fine print:</strong> the name is fuzzy — there is no one repo by that exact name. The real ones are <strong>OpenWhispr</strong> and <strong>Whisper Local</strong>.</p>
+            <a href="https://pypi.org/project/whisper-local/0.22.1/" target="_blank" rel="noopener">Whisper Local →</a>
+          </article>
+
+          <article class="card" data-cat="work" data-text="openproject asana projects gantt boards time tracking tasks">
+            <div class="card-top">
+              <span class="num">6</span>
+              <p class="replaces">Replaces <span>Asana</span></p>
+            </div>
+            <h3>OpenProject</h3>
+            <p>Project planning with Gantt charts, boards, and time tracking.</p>
+            <p class="fine"><strong>Fine print:</strong> heavy to set up.</p>
+            <a href="https://github.com/opf/openproject" target="_blank" rel="noopener">About OpenProject →</a>
+          </article>
+
+          <article class="card" data-cat="work" data-text="cal.com cal.diy calendly booking calendar schedule appointments">
+            <div class="card-top">
+              <span class="num">7</span>
+              <p class="replaces">Replaces <span>Calendly</span></p>
+            </div>
+            <h3>Cal.com</h3>
+            <p>Booking pages that sync with Google and Outlook calendars.</p>
+            <p class="fine"><strong>Fine print:</strong> the free open-source code is now called <strong>Cal.diy</strong>, and it is for personal use.</p>
+            <a href="https://github.com/calcom/cal.diy" target="_blank" rel="noopener">View on GitHub →</a>
+          </article>
+
+          <article class="card" data-cat="business" data-text="chatwoot intercom support inbox chat email whatsapp customers">
+            <div class="card-top">
+              <span class="num">8</span>
+              <p class="replaces">Replaces <span>Intercom</span></p>
+            </div>
+            <h3>Chatwoot</h3>
+            <p>One inbox for customer chat, email, and WhatsApp.</p>
+            <p class="fine"><strong>Fine print:</strong> it needs a real server to run, and the AI part is paid.</p>
+            <a href="https://github.com/chatwoot/chatwoot" target="_blank" rel="noopener">View on GitHub →</a>
+          </article>
+
+          <article class="card" data-cat="video" data-text="cap loom screen record video share transcript recording">
+            <div class="card-top">
+              <span class="num">9</span>
+              <p class="replaces">Replaces <span>Loom</span></p>
+            </div>
+            <h3>Cap</h3>
+            <p>Record your screen, share a link, and get a transcript.</p>
+            <p class="fine"><strong>Fine print:</strong> the free plan is personal only, and links are capped at 5 minutes.</p>
+            <a href="https://github.com/CapSoftware/Cap" target="_blank" rel="noopener">View on GitHub →</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ GITHUB + FREE HOSTING ============ -->
+      <section aria-labelledby="hosting-h">
+        <div class="section-head">
+          <h2 id="hosting-h">Put a site on the web for free — GitHub</h2>
+        </div>
+        <p class="section-sub">From a second Reel by Ez Peter, posted November 21. The trick works — with two catches, spelled out below.</p>
+
+        <div class="steps">
+          <div class="step">
+            <span class="n">1</span>
+            <h3>Put the code on GitHub</h3>
+            <p>GitHub is free, with unlimited public and private repos (storage spots for your projects).</p>
+          </div>
+          <div class="step">
+            <span class="n">2</span>
+            <h3>Connect a free host</h3>
+            <p>Netlify or Vercel hosts the site free, straight from that GitHub repo — a couple of clicks, no command line needed.</p>
+          </div>
+          <div class="step">
+            <span class="n">3</span>
+            <h3>Push updates with clicks</h3>
+            <p>GitHub Desktop sends your changes up with buttons — no typing code commands.</p>
+          </div>
+          <div class="step">
+            <span class="n">4</span>
+            <h3>Share the free address</h3>
+            <p>Your site lives at an address like <strong>yourname.netlify.app</strong> — free, and ready to send to people.</p>
+          </div>
+        </div>
+
+        <div class="versus">
+          <div class="vs-card pick">
+            <h3>Netlify <span class="pick-tag">The pick if you sell</span></h3>
+            <ul>
+              <li><strong>Commercial use is allowed</strong> on the free plan — a site that sells things is fine.</li>
+              <li><strong>Catch:</strong> the new free plan is tighter — 300 credits a month, about 15&nbsp;GB of traffic or 20 deploys.</li>
+              <li>A busy site can hit that wall and go down until the next month.</li>
+            </ul>
+          </div>
+          <div class="vs-card">
+            <h3>Vercel</h3>
+            <ul>
+              <li><strong>Free is personal use only.</strong></li>
+              <li>The moment a site makes money — ads, payments, affiliate links — Vercel wants Pro at <strong>$20 a month</strong>.</li>
+              <li>Fine for a hobby site. Wrong fit for a store.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>One cost either way:</strong> a custom domain name (your own .com) still runs about
+          <strong>$10 to $15 a year</strong>. The free address costs nothing.
+        </div>
+      </section>
+
+      <!-- ============ WORTH A CLOSER LOOK ============ -->
+      <section aria-labelledby="look-h">
+        <div class="section-head">
+          <h2 id="look-h">Worth a closer look</h2>
+        </div>
+        <p class="section-sub">Two of the nine line up with work already in motion.</p>
+
+        <div class="look">
+          <div class="look-card">
+            <h3>OpenHiggsfield — the studio lane</h3>
+            <p>It follows the same pattern as the video studio work already underway.</p>
+            <p>One caution: repos like this copy Higgsfield's models and names. Under the all-original rule, the move is to <strong>study the pattern — not adopt the clone</strong>.</p>
+          </div>
+          <div class="look-card">
+            <h3>VoiceStudio — the voices lane</h3>
+            <p>A voice cloned from 3 seconds, running on your own machine, fits the voices work already underway.</p>
+            <p>Before counting on it: it is beta software and needs a strong computer — and the computer check is still open.</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Status:</strong> this page is the saved list only. Nothing has been signed up for, and nothing has been put live.
+        </div>
+      </section>
+
+      <footer>
+        <p><strong>Sources</strong> — two Facebook Reels by Ez Peter, checked November 26, 2026:</p>
+        <p><a href="https://www.facebook.com/share/r/1HV794TXS1/?" target="_blank" rel="noopener">Reel 1 — the 9 free tools (posted Nov 21)</a></p>
+        <p><a href="https://www.facebook.com/share/r/1A4sXWkhtu/?" target="_blank" rel="noopener">Reel 2 — free hosting with GitHub (posted Nov 21)</a></p>
+      </footer>
+
+    </main>
+
+    <script>
+      (function () {
+        var search = document.getElementById('search');
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+        var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+        var noMatch = document.getElementById('noMatch');
+        var activeFilter = 'all';
+
+        function apply() {
+          var q = search.value.trim().toLowerCase();
+          var visible = 0;
+          cards.forEach(function (card) {
+            var catOk = activeFilter === 'all' || card.getAttribute('data-cat') === activeFilter;
+            var text = (card.textContent + ' ' + (card.getAttribute('data-text') || '')).toLowerCase();
+            var qOk = !q || text.indexOf(q) !== -1;
+            var show = catOk && qOk;
+            card.hidden = !show;
+            if (show) visible++;
+          });
+          noMatch.classList.toggle('show', visible === 0);
+        }
+
+        search.addEventListener('input', apply);
+        chips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            activeFilter = chip.getAttribute('data-filter');
+            chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+            apply();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
